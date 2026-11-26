@@ -1,0 +1,10 @@
+{
+  "name": "SetDaw",
+  "short_name": "SetDaw",
+  "description": "Metrónomo y herramientas de directo para músicos",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#10161c",
+  "theme_color": "#11171d",
+  "lang": "es"
+}

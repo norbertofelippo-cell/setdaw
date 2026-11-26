@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#11171d">
+<link rel="manifest" href="manifest.webmanifest">
+<title>SetDaw 0.1</title>
+<style>
+:root{color-scheme:dark;--bg:#10161c;--panel:#192129;--panel2:#202b35;--line:#2c3944;--text:#eef3f6;--muted:#9aa9b5;--accent:#46d6b0;--accent2:#70a7ff;--danger:#ff7373}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:20px clamp(16px,4vw,42px);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{font-weight:850;letter-spacing:.12em;font-size:24px}.brand span{color:var(--accent)}.sub{color:var(--muted);font-size:10px;letter-spacing:.14em;margin-top:2px}
+main{max-width:1100px;margin:auto;padding:24px clamp(14px,3vw,30px) 50px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:clamp(22px,4vw,30px);margin:0}.status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:8px}.dot{width:8px;height:8px;border-radius:50%;background:#65727c}.dot.on{background:var(--accent);box-shadow:0 0 12px #46d6b088}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(260px,.8fr);gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px;min-width:0}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);margin:0 0 18px}
+.tempo{text-align:center;padding:16px 0 20px}.bpm{font-size:clamp(64px,12vw,104px);font-weight:800;line-height:1;letter-spacing:-.06em;font-variant-numeric:tabular-nums}.bpm small{font-size:16px;color:var(--muted);letter-spacing:0;font-weight:600}
+.tempo-controls{display:flex;justify-content:center;align-items:center;gap:12px;margin:18px 0}
+button,select,input{font:inherit}button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:12px;padding:11px 15px;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.98)}button.primary{background:var(--accent);color:#071b16;border-color:var(--accent);font-weight:800}
+button.big{min-width:58px;min-height:52px;font-size:22px}button.start{min-width:150px;min-height:54px;font-size:16px}
+button.ghost{background:transparent}button.danger{border-color:#754242;color:#ffaaaa}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.range-label{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin:8px 0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+select,input[type=number]{background:#111920;border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px;width:100%;min-width:0}
+label{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.beats{display:flex;gap:8px;justify-content:center;margin:10px 0 18px}
+.beat{width:13px;height:13px;border-radius:50%;background:#3a4853;transition:background .04s,transform .04s}
+.beat.active{background:var(--accent);transform:scale(1.45);box-shadow:0 0 16px #46d6b077}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.note{font-size:12px;color:var(--muted);margin-top:12px}
+.toolcard{margin-top:16px}.toolgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.record-status{font-size:12px;color:var(--muted);margin-top:10px;min-height:18px}
+footer{color:#71808b;font-size:11px;text-align:center;margin-top:24px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.card{padding:17px}.toolgrid{grid-template-columns:1fr}.settings{gap:10px}}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="brand">SET<span>DAW</span></div><div class="sub">LIVE PERFORMANCE & AUDIO WORKSTATION</div></div>
+  <div class="status"><span class="dot" id="statusDot"></span><span id="statusText">Motor detenido</span></div>
+</header>
+<main>
+  <div class="topline"><h1>Control de metrónomo</h1><span class="status">Versión 0.1 · Prototipo funcional</span></div>
+  <div class="grid">
+    <section class="card">
+      <h2>Tempo en vivo</h2>
+      <div class="tempo">
+        <div class="bpm"><span id="bpmValue">120</span> <small>BPM</small></div>
+        <div class="tempo-controls">
+          <button class="big" id="minus" aria-label="Bajar un BPM">−</button>
+          <button class="primary start" id="toggle">▶ Iniciar</button>
+          <button class="big" id="plus" aria-label="Subir un BPM">+</button>
+        </div>
+        <div class="actions">
+          <button id="tap" class="ghost">TAP TEMPO</button>
+          <button id="reset" class="ghost">Volver a 120</button>
+        </div>
+      </div>
+      <div class="range-label"><span>40 BPM</span><strong id="rangeValue">120 BPM</strong><span>240 BPM</span></div>
+      <input id="bpmRange" type="range" min="40" max="240" value="120">
+      <div class="beats" id="beats"></div>
+      <div class="note">El cambio de BPM se aplica sin detener el metrónomo. El audio se programa con reloj de alta precisión del navegador.</div>
+    </section>
+    <section class="card">
+      <h2>Configuración del click</h2>
+      <div class="settings">
+        <div><label for="numerator">Compás</label><select id="numerator"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div>
+        <div><label for="subdivision">División</label><select id="subdivision"><option value="1">Negras</option><option value="2">Corcheas</option><option value="4">Semicorcheas</option></select></div>
+        <div><label for="volume">Volumen</label><input id="volume" type="range" min="0" max="100" value="70"></div>
+        <div><label for="sound">Sonido</label><select id="sound"><option value="beep">Digital</option><option value="wood">Madera</option><option value="soft">Suave</option></select></div>
+      </div>
+      <div class="range-label"><span>Silencioso</span><strong id="volumeValue">70%</strong><span>Máximo</span></div>
+      <div style="margin-top:20px"><label><input type="checkbox" id="accent" checked> Acentuar primer tiempo</label></div>
+      <div style="margin-top:15px"><label for="output">Salida de audio</label><select id="output"><option value="">Salida predeterminada del dispositivo</option></select><div class="note">La selección de salida depende del navegador y del dispositivo. Para click separado se recomienda una interfaz de audio con varias salidas.</div></div>
+    </section>
+  </div>
+
+  <section class="card toolcard">
+    <h2>Grabación inicial · pruebas</h2>
+    <div class="toolgrid">
+      <div>
+        <strong>Grabación de audio</strong>
+        <p class="note">Captura una entrada de micrófono o interfaz y permite descargar la toma. Es una primera función de prueba, todavía no una sesión multipista.</p>
+        <div class="row"><button class="primary" id="recordAudio">● Grabar audio</button><button id="stopAudio" disabled>Detener</button></div>
+        <div class="record-status" id="audioStatus">Sin grabación activa.</div>
+        <audio id="audioPlayback" controls style="width:100%;display:none;margin-top:8px"></audio>
+        <a id="audioDownload" style="display:none;color:var(--accent);font-size:13px;margin-top:8px" download="SetDaw-toma.webm">Descargar toma de audio</a>
+      </div>
+      <div>
+        <strong>Captura MIDI</strong>
+        <p class="note">Registra eventos de notas desde un teclado MIDI cuando el navegador y el dispositivo admiten Web MIDI.</p>
+        <div class="row"><button class="primary" id="midiStart">Iniciar MIDI</button><button id="midiStop" disabled>Detener</button></div>
+        <div class="record-status" id="midiStatus">MIDI sin iniciar.</div>
+        <a id="midiDownload" style="display:none;color:var(--accent);font-size:13px;margin-top:8px" download="SetDaw-MIDI.json">Descargar eventos MIDI</a>
+      </div>
+    </div>
+  </section>
+  <footer>SetDaw · Prototipo 0.1 · Guardá este proyecto y probalo con auriculares o una interfaz de audio.</footer>
+</main>
+<script>
+(() => {
+ const $ = id => document.getElementById(id);
+ let bpm=120, running=false, audioCtx=null, nextNoteTime=0, timer=null, beat=0, tapTimes=[];
+ let mediaRecorder=null, mediaChunks=[], midiAccess=null, midiEvents=[], midiStartTime=0;
+ const lookahead=25, scheduleAhead=0.12;
+ const bpmValue=$('bpmValue'), bpmRange=$('bpmRange');
+ function setBpm(v){bpm=Math.max(40,Math.min(240,Math.round(v)));bpmValue.textContent=bpm;bpmRange.value=bpm;$('rangeValue').textContent=bpm+' BPM';}
+ function ensureAudio(){if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();return audioCtx;}
+ function beatCount(){return Number($('numerator').value);}
+ function renderBeats(){ $('beats').innerHTML=''; for(let i=0;i<beatCount();i++){const d=document.createElement('span');d.className='beat';d.id='beat'+i;$('beats').appendChild(d);} }
+ function flashBeat(n){document.querySelectorAll('.beat').forEach(x=>x.classList.remove('active'));const el=$('beat'+(n%beatCount()));if(el)el.classList.add('active');}
+ function clickSound(time,isAccent,subIndex){
+   const ctx=ensureAudio(), osc=ctx.createOscillator(), gain=ctx.createGain();
+   const sound=$('sound').value;
+   osc.type=sound==='wood'?'triangle':'sine';
+   osc.frequency.setValueAtTime(sound==='wood'?(isAccent?1450:1050):(isAccent?1200:850),time);
+   if(sound==='soft')osc.frequency.setValueAtTime(isAccent?900:650,time);
+   gain.gain.setValueAtTime(0.0001,time);
+   gain.gain.exponentialRampToValueAtTime(Math.max(.0001,Number($('volume').value)/100*(isAccent?.23:.15)),time+.003);
+   gain.gain.exponentialRampToValueAtTime(.0001,time+.045);
+   osc.connect(gain);gain.connect(ctx.destination);osc.start(time);osc.stop(time+.055);
+   if(subIndex===0){const delay=Math.max(0,(time-ctx.currentTime)*1000);setTimeout(()=>flashBeat(beat),delay);}
+ }
+ function scheduler(){
+   const ctx=ensureAudio();
+   while(nextNoteTime<ctx.currentTime+scheduleAhead){
+     const div=Number($('subdivision').value), secondsPerBeat=60/bpm, isMain=(beat%div===0);
+     const beatNo=Math.floor(beat/div), sub=beat%div;
+     clickSound(nextNoteTime,isMain && beatNo===0 && $('accent').checked,sub);
+     if(isMain){const captured=beatNo;const delay=Math.max(0,(nextNoteTime-ctx.currentTime)*1000);setTimeout(()=>flashBeat(captured),delay);}
+     nextNoteTime += secondsPerBeat/div;
+     beat=(beat+1)%(beatCount()*div);
+   }
+ }
+ function start(){ensureAudio();running=true;beat=0;nextNoteTime=audioCtx.currentTime+.08;timer=setInterval(scheduler,lookahead);$('toggle').textContent='■ Detener';$('statusText').textContent='Metrónomo activo';$('statusDot').classList.add('on');}
+ function stop(){running=false;clearInterval(timer);timer=null;$('toggle').textContent='▶ Iniciar';$('statusText').textContent='Motor detenido';$('statusDot').classList.remove('on');document.querySelectorAll('.beat').forEach(x=>x.classList.remove('active'));}
+ $('toggle').onclick=()=>running?stop():start();
+ $('minus').onclick=()=>setBpm(bpm-1);$('plus').onclick=()=>setBpm(bpm+1);
+ bpmRange.oninput=e=>setBpm(e.target.value);
+ $('reset').onclick=()=>setBpm(120);
+ $('tap').onclick=()=>{const now=performance.now();tapTimes.push(now);tapTimes=tapTimes.filter(t=>now-t<2500);if(tapTimes.length>=2){const gaps=tapTimes.slice(1).map((t,i)=>t-tapTimes[i]);const avg=gaps.reduce((a,b)=>a+b,0)/gaps.length;setBpm(60000/avg);}};
+ $('numerator').onchange=()=>{renderBeats();beat=0;};
+ $('volume').oninput=e=>$('volumeValue').textContent=e.target.value+'%';
+ $('output').onchange=async e=>{if(audioCtx && typeof audioCtx.setSinkId==='function' && e.target.value){try{await audioCtx.setSinkId(e.target.value);}catch(err){alert('No se pudo cambiar la salida: '+err.message)}}};
+ async function loadOutputs(){if(!navigator.mediaDevices?.enumerateDevices)return;try{const devices=await navigator.mediaDevices.enumerateDevices();devices.filter(d=>d.kind==='audiooutput').forEach(d=>{if(d.deviceId){const o=document.createElement('option');o.value=d.deviceId;o.textContent=d.label||'Salida de audio';$('output').appendChild(o)}})}catch(e){}}
+ $('recordAudio').onclick=async()=>{try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});mediaChunks=[];mediaRecorder=new MediaRecorder(stream);mediaRecorder.ondataavailable=e=>{if(e.data.size)mediaChunks.push(e.data)};mediaRecorder.onstop=()=>{const blob=new Blob(mediaChunks,{type:mediaRecorder.mimeType||'audio/webm'});const url=URL.createObjectURL(blob);$('audioPlayback').src=url;$('audioPlayback').style.display='block';$('audioDownload').href=url;$('audioDownload').style.display='inline-block';$('audioStatus').textContent='Toma lista · '+(blob.size/1024).toFixed(1)+' KB';stream.getTracks().forEach(t=>t.stop());};mediaRecorder.start();$('recordAudio').disabled=true;$('stopAudio').disabled=false;$('audioStatus').textContent='Grabando…';}catch(e){$('audioStatus').textContent='No se pudo acceder al micrófono. Revisá permisos y conexión segura (HTTPS).';}};
+ $('stopAudio').onclick=()=>{if(mediaRecorder&&mediaRecorder.state!=='inactive'){mediaRecorder.stop();$('recordAudio').disabled=false;$('stopAudio').disabled=true;}};
+ $('midiStart').onclick=async()=>{if(!navigator.requestMIDIAccess){$('midiStatus').textContent='Este navegador no ofrece Web MIDI. Probá Chrome en PC.';return;}try{midiAccess=await navigator.requestMIDIAccess();midiEvents=[];midiStartTime=performance.now();midiAccess.inputs.forEach(input=>input.onmidimessage=e=>{midiEvents.push({timeMs:+(e.timeStamp-midiStartTime).toFixed(2),data:Array.from(e.data)});$('midiStatus').textContent='Capturando MIDI · '+midiEvents.length+' eventos';});$('midiStart').disabled=true;$('midiStop').disabled=false;$('midiStatus').textContent='MIDI activo · tocá tu teclado.';}catch(e){$('midiStatus').textContent='No se pudo habilitar MIDI: '+e.message;}};
+ $('midiStop').onclick=()=>{if(midiAccess)midiAccess.inputs.forEach(i=>i.onmidimessage=null);const blob=new Blob([JSON.stringify({format:'SetDaw MIDI events v1',events:midiEvents},null,2)],{type:'application/json'});$('midiDownload').href=URL.createObjectURL(blob);$('midiDownload').style.display='inline-block';$('midiStart').disabled=false;$('midiStop').disabled=true;$('midiStatus').textContent='Captura finalizada · '+midiEvents.length+' eventos.';};
+ renderBeats();loadOutputs();setBpm(120);
+ if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
